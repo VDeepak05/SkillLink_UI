@@ -1,73 +1,196 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { GraduationCap, Store } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { GraduationCap, Store, Sun, Moon } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { motion } from "framer-motion";
+import JobHunt from "../images/JobHunt.svg";
 
 const Login = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
 
+    const [darkMode, setDarkMode] = useState(true);
+
+    // Load saved theme
+    useEffect(() => {
+        const savedTheme = localStorage.getItem("theme");
+
+        if (savedTheme === "light") {
+            setDarkMode(false);
+        } else {
+            setDarkMode(true);
+        }
+    }, []);
+
+    const toggleTheme = () => {
+        const newMode = !darkMode;
+        setDarkMode(newMode);
+        localStorage.setItem("theme", newMode ? "dark" : "light");
+    };
+
     const handleLogin = (role) => {
         login(role);
-        if (role === 'student') {
-            navigate('/jobs');
-        } else {
-            navigate('/retailer');
-        }
+        navigate(role === "student" ? "/jobs" : "/retailer");
     };
 
     return (
-        <div className="min-h-screen bg-white flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-            {/* Background blobs */}
-            <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-olive-50 blur-3xl opacity-50"></div>
-            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-blue-50 blur-3xl opacity-50"></div>
+        <div
+            className={`min-h-screen transition-all duration-700 
+      flex items-center justify-center px-6 relative overflow-hidden
+      ${darkMode
+                    ? "dark-animated-gradient"
+                    : "bg-gradient-to-br from-emerald-50 via-white to-green-100"
+                }`}
+        >
+            {/* 🌙 Toggle Button */}
+            <button
+                onClick={toggleTheme}
+                className={`absolute top-6 right-6 z-50 
+                   backdrop-blur-xl 
+                   p-3 rounded-full 
+                   border transition-all duration-300 hover:scale-110
+                   ${darkMode
+                        ? "bg-white/10 border-white/20"
+                        : "bg-white/70 border-gray-300"
+                    }`}
+            >
+                {darkMode ? (
+                    <Sun className="text-yellow-400" size={20} />
+                ) : (
+                    <Moon className="text-slate-800" size={20} />
+                )}
+            </button>
 
-            <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-                <div className="flex justify-center mb-6">
-                    <div className="bg-olive-100 p-3 rounded-2xl">
-                        <GraduationCap className="h-10 w-10 text-olive-600" />
-                    </div>
-                </div>
-                <h2 className="mt-2 text-center text-3xl font-extrabold text-gray-900 tracking-tight">
-                    StudentWorks
-                </h2>
-                <p className="mt-2 text-center text-sm text-gray-500">
-                    Connect, work, and earn while you learn.
-                </p>
-            </div>
+            <div className="relative z-10 max-w-6xl w-full flex flex-col md:flex-row items-center justify-between gap-16">
 
-            <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-                <div className="bg-white py-8 px-4 shadow-xl shadow-gray-200/50 sm:rounded-2xl sm:px-10 space-y-4 border border-gray-100">
-                    <div
-                        onClick={() => handleLogin('student')}
-                        className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-olive-500 hover:bg-olive-50/30 transition-all cursor-pointer group"
+                {/* LEFT SIDE */}
+                <motion.div
+                    initial={{ x: -80, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ duration: 1 }}
+                    className="flex-1 text-center md:text-left"
+                >
+                    <motion.img
+                        src={JobHunt}
+                        alt="Student working"
+                        className="w-80 md:w-96 mx-auto md:mx-0"
+                        animate={{ y: [0, -12, 0] }}
+                        transition={{ duration: 5, repeat: Infinity }}
+                    />
+
+                    <h1
+                        className={`text-4xl md:text-5xl font-extrabold mt-6 transition-colors duration-500 ${darkMode ? "text-white" : "text-gray-900"
+                            }`}
                     >
-                        <div className="flex items-center gap-4">
-                            <div className="bg-olive-100 p-3 rounded-full group-hover:bg-olive-200 transition-colors">
-                                <GraduationCap className="h-6 w-6 text-olive-600" />
+                        StudentWorks
+                    </h1>
+
+                    <p
+                        className={`mt-4 text-lg transition-colors duration-500 ${darkMode ? "text-gray-300" : "text-gray-600"
+                            }`}
+                    >
+                        Connect, work, and earn while you learn.
+                    </p>
+                </motion.div>
+
+                {/* RIGHT SIDE - CARD */}
+                <motion.div
+                    initial={{ x: 80, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{ duration: 1 }}
+                    className="flex-1 max-w-md w-full"
+                >
+                    <motion.div
+                        animate={{ y: [0, -6, 0] }}
+                        transition={{ duration: 6, repeat: Infinity }}
+                        className={`relative backdrop-blur-2xl rounded-3xl p-10 
+                       border shadow-xl space-y-6 transition-all duration-500
+                       ${darkMode
+                                ? "bg-white/10 border-white/20"
+                                : "bg-white/80 border-gray-200"
+                            }`}
+                    >
+                        {/* Student Option */}
+                        <div
+                            onClick={() => handleLogin("student")}
+                            className={`flex items-center gap-4 p-5 
+                         rounded-2xl hover:scale-105
+                         transition-all duration-300 cursor-pointer
+                         ${darkMode
+                                    ? "bg-white/5 border border-white/10 hover:border-emerald-400"
+                                    : "bg-white border border-gray-200 hover:border-emerald-400"
+                                }`}
+                        >
+                            <div
+                                className={`p-3 rounded-full ${darkMode
+                                        ? "bg-emerald-500/20"
+                                        : "bg-emerald-100"
+                                    }`}
+                            >
+                                <GraduationCap
+                                    className={`h-6 w-6 ${darkMode ? "text-emerald-400" : "text-emerald-600"
+                                        }`}
+                                />
                             </div>
+
                             <div>
-                                <h3 className="text-lg font-bold text-gray-900">I am a Student</h3>
-                                <p className="text-sm text-gray-500">Find part-time jobs nearby</p>
+                                <h3
+                                    className={`text-lg font-bold transition-colors duration-300 ${darkMode ? "text-white" : "text-gray-900"
+                                        }`}
+                                >
+                                    I am a Student
+                                </h3>
+                                <p
+                                    className={`text-sm transition-colors duration-300 ${darkMode ? "text-gray-300" : "text-gray-500"
+                                        }`}
+                                >
+                                    Find part-time jobs nearby
+                                </p>
                             </div>
                         </div>
-                    </div>
 
-                    <div
-                        onClick={() => handleLogin('retailer')}
-                        className="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-gray-900 hover:bg-gray-50 transition-all cursor-pointer group"
-                    >
-                        <div className="flex items-center gap-4">
-                            <div className="bg-gray-100 p-3 rounded-full group-hover:bg-gray-200 transition-colors">
-                                <Store className="h-6 w-6 text-gray-600" />
+                        {/* Retailer Option */}
+                        <div
+                            onClick={() => handleLogin("retailer")}
+                            className={`flex items-center gap-4 p-5 
+                         rounded-2xl hover:scale-105
+                         transition-all duration-300 cursor-pointer
+                         ${darkMode
+                                    ? "bg-white/5 border border-white/10 hover:border-emerald-400"
+                                    : "bg-white border border-gray-200 hover:border-emerald-400"
+                                }`}
+                        >
+                            <div
+                                className={`p-3 rounded-full ${darkMode
+                                        ? "bg-emerald-500/20"
+                                        : "bg-emerald-100"
+                                    }`}
+                            >
+                                <Store
+                                    className={`h-6 w-6 ${darkMode ? "text-emerald-400" : "text-emerald-600"
+                                        }`}
+                                />
                             </div>
+
                             <div>
-                                <h3 className="text-lg font-bold text-gray-900">I am a Retailer</h3>
-                                <p className="text-sm text-gray-500">Post jobs and hire students</p>
+                                <h3
+                                    className={`text-lg font-bold transition-colors duration-300 ${darkMode ? "text-white" : "text-gray-900"
+                                        }`}
+                                >
+                                    I am a Retailer
+                                </h3>
+                                <p
+                                    className={`text-sm transition-colors duration-300 ${darkMode ? "text-gray-300" : "text-gray-500"
+                                        }`}
+                                >
+                                    Post jobs and hire students
+                                </p>
                             </div>
                         </div>
-                    </div>
-                </div>
+
+                    </motion.div>
+                </motion.div>
+
             </div>
         </div>
     );

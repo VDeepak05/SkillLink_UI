@@ -28,3 +28,29 @@ body {
     font-family: var(--font-sans);
     background-color: #F3F4F6;
 }
+
+@keyframes gradientShiftDark {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.dark-animated-gradient {
+    background: linear-gradient(-45deg,
+            #0f172a,
+            #064e3b,
+            #052e16,
+            #0c4a6e);
+    background-size: 400% 400%;
+    animation: gradientShiftDark 18s ease infinite;
+}
+
+/* 🌌 Premium Dark Animated Gradient */
